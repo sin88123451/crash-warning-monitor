@@ -2,7 +2,7 @@ name: update
 
 on:
   schedule:
-    - cron: "0 22 * * 6"   # 毎週日曜 7:00（日本時間）
+    - cron: "0 21 * * *"   # 毎朝 6:00（日本時間）。遅延時はPC起動時チェックが補う
   workflow_dispatch:
     inputs:
       test_failure:
