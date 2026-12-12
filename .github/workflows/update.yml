@@ -35,11 +35,13 @@ jobs:
 
       - name: 米国株の暴落スコア（検証付き）を更新
         continue-on-error: true
+        timeout-minutes: 8
         run: |
           pip install -q pandas numpy
           python score/run_score.py
         env:
           PYTHONIOENCODING: utf-8
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
 
       - name: 公開ページを更新
         run: |
