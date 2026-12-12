@@ -19,7 +19,7 @@ YAHOO = {"gspc.json": ("%5EGSPC", -630000000), "vix.json": ("%5EVIX", 600000000)
 def fetch(url):
     """curl があれば curl（このPCではPythonの直接取得がFREDで止まるため）。なければ urllib。"""
     if shutil.which("curl"):
-        r = subprocess.run(["curl", "-s", "-S", "-L", "-m", "60", "-A", UA["User-Agent"], url], capture_output=True)
+        r = subprocess.run(["curl", "--http1.1", "-s", "-S", "-L", "-m", "60", "-A", UA["User-Agent"], url], capture_output=True)
         if r.returncode != 0:
             raise RuntimeError(r.stderr.decode("utf-8", "replace")[:200])
         return r.stdout
@@ -35,6 +35,13 @@ def get(url, dest, tries=4):
             Path(dest).write_bytes(data)
             return
         except Exception as e:
+            try:  # curl で失敗したら urllib でも試す
+                data = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
+                if len(data) >= 200:
+                    Path(dest).write_bytes(data)
+                    return
+            except Exception:
+                pass
             print(f"取得失敗 {dest} ({k + 1}/{tries}): {e}", file=sys.stderr)
             time.sleep(5 * (k + 1))
     raise SystemExit(f"{dest} を取得できませんでした")
