@@ -34,10 +34,10 @@ canvas{width:100%;height:320px;display:block}
 <div><div class="lab" id="lab"></div><div class="bar"><i id="mk"></i></div><div class="sub" id="spx"></div></div>
 </div><p id="reading" style="margin:12px 0 0"></p></div>
 
-<h2>7つの指標の現在の信号</h2>
+<h2>8つの指標の現在の信号</h2>
 <div class="card"><table id="cur"><tr><th>指標</th><th>現在値</th><th>信号</th><th>赤・黄の基準</th></tr></table></div>
 
-<h2>警戒度とS&amp;P500の推移（1990年〜）</h2>
+<h2>警戒度とS&amp;P500の推移（1998年〜）</h2>
 <div class="card"><canvas id="ch"></canvas><div class="small">黒線＝S&amp;P500（対数目盛）／赤い面＝警戒度が45以上だった期間</div></div>
 
 <h2>過去の検証①：警戒度が高いと、その後1年に大きく下がったか</h2>
@@ -59,7 +59,7 @@ canvas{width:100%;height:320px;display:block}
 <li><b>検証は同じデータで作った基準を同じ期間で見ています</b>：本当の予測力を示すものではありません。参考値です。</li>
 <li><b>データの公表遅れ</b>：金利差は1日、失業関連は5〜7日遅れて反映する簡易補正を入れていますが、後から修正された値が混ざる可能性があります（金融環境指数など）。</li>
 <li><b>動画の「6つの先行指標」</b>は中身が非公開のため再現していません。近い性質の公開指標で代用しています。</li>
-<li><b>入れていないもの</b>：株価の割高度（シラーPER等）、信用取引残高、新高値・新安値の数、業績指標。次の改良候補です。</li>
+<li><b>入れていないもの</b>：株価の割高度（シラーPER等）、新高値・新安値の数、業績指標。信用取引残高は月次で、公表の約3週間後に反映しています。次の改良候補です。</li>
 <li>データ出所：FRED（セントルイス連銀）、Yahoo Finance。</li></ul></div>
 </div>
 <script>
@@ -74,8 +74,8 @@ $("spx").textContent="S&P500 "+R.spx.toLocaleString()+"（直近高値から "+R
 const t=R.tab;
 $("reading").innerHTML="過去の同じ警戒度の日（"+lv[0].slice(0,1)+"区分）では、その後1年以内に-20%以上下がった割合は <b>"+(R.score>=45?t[2].p20:R.score>=25?t[1].p20:t[0].p20)+"%</b>（全期間の平均は "+R.base.p20+"%）でした。<b>ただしこれは確率であり、下がると決まったわけではありません。</b>";
 const nm=["青（平常）","黄（注意）","赤（警戒）"];
-const crit={curve:"黄:0.5以下／赤:0以下（逆イールド）",sahm:"黄:0.3以上／赤:0.5以上",claims:"黄:1.15倍以上／赤:1.30倍以上",credit:"黄:0.5pt以上／赤:1.0pt以上",nfci:"黄:-0.3以上／赤:-0.1以上",vix:"黄:22以上／赤:30以上",trend:"黄:50日線が200日線の下／赤:株価が200日線の下"};
-const fm=(k,v)=>k=="trend"?(v*100).toFixed(1)+"%（200日線比）":v;
+const crit={curve:"黄:0.5以下／赤:0以下（逆イールド）",sahm:"黄:0.3以上／赤:0.5以上",claims:"黄:1.15倍以上／赤:1.30倍以上",credit:"黄:0.5pt以上／赤:1.0pt以上",nfci:"黄:-0.3以上／赤:-0.1以上",vix:"黄:22以上／赤:30以上",margin:"黄:前年比+30%以上／赤:+50%以上（過熱）",trend:"黄:50日線が200日線の下／赤:株価が200日線の下"};
+const fm=(k,v)=>k=="trend"?(v*100).toFixed(1)+"%（200日線比）":k=="margin"?v.toFixed(1)+"%（前年比）":v;
 R.cur.forEach(c=>{const tr=document.createElement("tr");tr.innerHTML="<td>"+c.name+"</td><td>"+fm(c.k,c.val)+"</td><td><span class='dot s"+c.sig+"'></span>"+nm[c.sig]+"</td><td class='small'>"+crit[c.k]+"</td>";$("cur").appendChild(tr)});
 $("per").textContent=R.start+"〜";$("nn").textContent=R.n.toLocaleString();
 ["低(0-24)","中(25-44)","高(45以上)"].forEach((b,i)=>{const x=t[i];const tr=document.createElement("tr");tr.innerHTML="<td>"+x.b+"</td><td>"+x.share+"%</td><td>"+x.p10+"%</td><td><b>"+x.p20+"%</b></td><td>"+x.med+"%</td>";$("tab").appendChild(tr)});

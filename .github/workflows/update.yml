@@ -37,7 +37,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: |
-          pip install -q pandas numpy
+          pip install -q pandas numpy openpyxl
           python score/run_score.py
         env:
           PYTHONIOENCODING: utf-8

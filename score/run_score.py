@@ -77,6 +77,8 @@ end = int(time.time()) + 86400 * 2
 for f, (sym, p1) in ({} if NOFETCH else YAHOO).items():
     get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?period1={p1}&period2={end}&interval=1d", WORK / f)
 
+if not NOFETCH:
+    get("https://www.finra.org/sites/default/files/2021-03/margin-statistics.xlsx", WORK / "margin.xlsx")
 os.chdir(WORK)
 exec(compile((HERE / "score_build.py").read_text(encoding="utf-8"), "score_build.py", "exec"))
 exec(compile((HERE / "score_html.py").read_text(encoding="utf-8"), "score_html.py", "exec"))

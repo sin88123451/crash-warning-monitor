@@ -28,6 +28,12 @@ D["claims"] = asof(icratio, 5)
 baa = fred("BAA10Y")
 D["credit"] = asof(baa - baa.rolling(126).min(), 1)   # 半年内の最低からの拡大幅
 D["nfci"] = asof(fred("NFCI"), 5)
+mg = pd.read_excel("margin.xlsx").iloc[:, :2]
+mg.columns = ["ym", "debit"]
+mg["date"] = pd.to_datetime(mg["ym"].astype(str) + "-01") + pd.offsets.MonthEnd(0) + pd.Timedelta(days=21)  # 公表は翌月第3週ごろ
+mg = mg.dropna().sort_values("date").set_index("date")["debit"].astype(float)
+mgyoy = (mg / mg.shift(12) - 1) * 100
+D["margin"] = asof(mgyoy)
 D["ma200"] = D.spx.rolling(200).mean()
 D["ma50"] = D.spx.rolling(50).mean()
 D = D.loc["1990-01-01":]
@@ -40,11 +46,12 @@ S = pd.DataFrame(index=D.index)
 S["curve"] = sig(D.curve, 0.5, 0.0, hi=False)
 S["sahm"] = sig(D.sahm, 0.3, 0.5)
 S["claims"] = sig(D.claims, 1.15, 1.30)
+S["margin"] = sig(D.margin, 30, 50)
 S["credit"] = sig(D.credit, 0.5, 1.0)
 S["nfci"] = sig(D.nfci, -0.3, -0.1)
 S["vix"] = sig(D.vix, 22, 30)
 S["trend"] = np.where(D.ma200.isna(), np.nan, np.where(D.spx < D.ma200, 2, np.where(D.ma50 < D.ma200, 1, 0)))
-W = {"curve": 1, "sahm": 1, "claims": 1, "credit": 1, "nfci": 1, "vix": 1, "trend": 1}
+W = {"margin": 1, "curve": 1, "sahm": 1, "claims": 1, "credit": 1, "nfci": 1, "vix": 1, "trend": 1}
 S = S.dropna()
 score = sum(S[k] * w for k, w in W.items()) / (2 * sum(W.values())) * 100
 D = D.loc[S.index]
@@ -118,9 +125,9 @@ for a, b in runs:
 # 現在
 last = D.index[-1]
 names = {"curve": "長短金利差(10年-2年)", "sahm": "サーム・ルール(失業率の急上昇)", "claims": "新規失業保険申請(4週平均/52週最低)",
-         "credit": "社債スプレッド拡大(Baa-10年国債)", "nfci": "金融環境指数 NFCI", "vix": "VIX(恐怖指数)", "trend": "S&P500の長期トレンド(50/200日線)"}
+         "credit": "社債スプレッド拡大(Baa-10年国債)", "nfci": "金融環境指数 NFCI", "vix": "VIX(恐怖指数)", "trend": "S&P500の長期トレンド(50/200日線)", "margin": "信用取引残高の前年比(FINRA)"}
 vals = {"curve": D.curve.iloc[-1], "sahm": D.sahm.iloc[-1], "claims": D.claims.iloc[-1], "credit": D.credit.iloc[-1],
-        "nfci": D.nfci.iloc[-1], "vix": D.vix.iloc[-1], "trend": D.spx.iloc[-1] / D.ma200.iloc[-1] - 1}
+        "nfci": D.nfci.iloc[-1], "vix": D.vix.iloc[-1], "trend": D.spx.iloc[-1] / D.ma200.iloc[-1] - 1, "margin": D.margin.iloc[-1]}
 cur = [dict(k=k, name=names[k], val=round(float(vals[k]), 3), sig=int(S[k].iloc[-1])) for k in names]
 
 # チャート用(週次)
