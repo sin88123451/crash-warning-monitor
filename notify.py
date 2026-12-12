@@ -46,7 +46,29 @@ def success_mail():
         "※判定は目安であり、投資助言ではありません。\n"
     )
     subject = f"暴落警戒モニター 週次更新（危険{cnt['bad']}・注意{cnt['warn']}）"
+    sc = score_section()
+    if sc:
+        body, subject = body + sc[0], subject + sc[1]
     return subject, body
+
+
+def score_section():
+    """米国株の暴落スコア（検証付き）。score.json が無ければ何も足さない。警戒度45以上は件名に印を付ける。"""
+    p = ROOT / "score.json"
+    if not p.exists():
+        return None
+    r = json.loads(p.read_text(encoding="utf-8"))
+    sc = int(round(r["score"]))
+    lv = "高：警戒" if sc >= 45 else "中：注意" if sc >= 25 else "低：平常"
+    mark = {0: "青", 1: "黄", 2: "赤"}
+    rows = "\n".join(f"  [{mark[c['sig']]}] {c['name']}" for c in r["cur"])
+    t = r["tab"][2 if sc >= 45 else 1 if sc >= 25 else 0]
+    text = (
+        f"\n\n■ 米国株 暴落スコア: {sc}（{lv}）  データ日 {r['asof']}\n{rows}\n"
+        f"  過去（1990年〜）に同じ区分だった日は、1年以内に-20%以上下がった割合が {t['p20']}%（全体 {r['base']['p20']}%）。確率であり予知ではありません。\n"
+        f"  検証つきページ: {PAGE}score.html\n"
+    )
+    return text, (f"・米国株スコア{sc}【警戒】" if sc >= 45 else f"・米国株スコア{sc}")
 
 
 def failure_mail():

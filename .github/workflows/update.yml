@@ -33,6 +33,14 @@ jobs:
           PYTHONIOENCODING: utf-8
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
 
+      - name: 米国株の暴落スコア（検証付き）を更新
+        continue-on-error: true
+        run: |
+          pip install -q pandas numpy
+          python score/run_score.py
+        env:
+          PYTHONIOENCODING: utf-8
+
       - name: 公開ページを更新
         run: |
           cp dashboard.html index.html
@@ -40,6 +48,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data.json dashboard.html index.html .nojekyll backup
+          git add score.html score.json 2>/dev/null || true
           git diff --cached --quiet || git commit -m "更新 $(date -u +%Y-%m-%d)"
           git push
 
